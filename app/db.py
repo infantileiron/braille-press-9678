@@ -3,7 +3,19 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from app.errors import Unavailable
+from app.jsoncodec import load
 from app.schema import SCHEMA, VERSION
+
+
+def _migrate(db, from_version):
+    # Version 2 adds the normalized exposures projection so monthly per-vendor
+    # reviews aggregate with a covering index instead of parsing JSON per read.
+    if from_version < 2:
+        db.execute(
+            "INSERT OR IGNORE INTO exposures(impression,generation,item) "
+            "SELECT impressions.id, impressions.generation, exposed.value "
+            "FROM impressions, json_each(impressions.ids) AS exposed"
+        )
 
 
 class Store:
@@ -27,6 +39,7 @@ class Store:
                 for statement in SCHEMA.split(";"):
                     if statement.strip():
                         db.execute(statement)
+                _migrate(db, version)
                 db.execute(f"PRAGMA user_version={VERSION}")
 
     @contextmanager

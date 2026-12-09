@@ -12,6 +12,8 @@ def expose(db, actor, generation, result):
     ids = list(dict.fromkeys(item["id"] for item in result["items"]))
     db.execute("INSERT INTO impressions(id,actor,generation,ids) VALUES (?,?,?,?)",
                (impression, actor, generation, dump(ids)))
+    db.executemany("INSERT INTO exposures(impression,generation,item) VALUES (?,?,?)",
+                   ((impression, generation, item) for item in ids))
     return impression
 
 

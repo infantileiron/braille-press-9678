@@ -97,6 +97,26 @@
       ]
     },
     {
+      "name": "承印商月度复盘回读",
+      "paths": [
+        "app/review.py",
+        "app/schema.py",
+        "app/db.py"
+      ],
+      "tests": [
+        "tests/test_review.py::VendorReviewTests.test_per_vendor_current_and_previous_rates_with_diverging_overall_numbers",
+        "tests/test_review.py::VendorReviewTests.test_small_vendor_keeps_an_equal_voice_under_tenfold_exposure_gap",
+        "tests/test_review.py::VendorReviewTests.test_vendor_without_traffic_has_null_rate_and_is_excluded_from_equal_weight",
+        "tests/test_review.py::VendorReviewTests.test_first_release_reports_null_previous_period",
+        "tests/test_review.py::VendorReviewTests.test_viewer_cannot_read_review",
+        "tests/test_review.py::VendorReviewTests.test_retrying_the_same_receipt_does_not_double_count",
+        "tests/test_review.py::VendorReviewTests.test_failed_switch_keeps_the_previous_release_readout_unchanged",
+        "tests/test_review.py::VendorReviewTests.test_rollback_keeps_each_generations_immutable_readout",
+        "tests/test_review.py::VendorReviewTests.test_readout_for_one_hundred_thousand_impressions_is_under_250ms",
+        "tests/test_review.py::SchemaMigrationTests.test_version_one_database_backfills_exposures_on_open"
+      ]
+    },
+    {
       "name": "领域检索与履约",
       "paths": [
         "app/service.py",
@@ -153,6 +173,18 @@
     {
       "risk": "游标翻页期间的新变化打乱当前批次复核",
       "test": "tests/test_deltas.py::DeltaTests.test_page_bounds_do_not_move_with_new_writes"
+    },
+    {
+      "risk": "流量加权的整批选用率在每家都变差时仍可能上升，误导值班员判断推荐变好",
+      "test": "tests/test_review.py::VendorReviewTests.test_per_vendor_current_and_previous_rates_with_diverging_overall_numbers"
+    },
+    {
+      "risk": "曝光量相差十倍时大厂按曝光量主导整体数字，小厂失去同等发言权",
+      "test": "tests/test_review.py::VendorReviewTests.test_small_vendor_keeps_an_equal_voice_under_tenfold_exposure_gap"
+    },
+    {
+      "risk": "发布切换失败后误读新版本，或同一条回执重试被重复计数",
+      "test": "tests/test_review.py::VendorReviewTests.test_failed_switch_keeps_the_previous_release_readout_unchanged"
     }
   ]
 }

@@ -1,4 +1,4 @@
-VERSION = 1
+VERSION = 2
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS documents (
@@ -76,7 +76,15 @@ CREATE TABLE IF NOT EXISTS responses (
     created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (impression, item, event)
 );
+CREATE TABLE IF NOT EXISTS exposures (
+    impression TEXT NOT NULL REFERENCES impressions(id) ON DELETE CASCADE,
+    generation INTEGER NOT NULL,
+    item TEXT NOT NULL,
+    PRIMARY KEY (impression, item)
+) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS changes_by_document ON changes(document_id, change_no DESC);
 CREATE INDEX IF NOT EXISTS impression_actor ON impressions(actor, generation);
 CREATE INDEX IF NOT EXISTS journal_generation ON journal(generation, event DESC);
+CREATE INDEX IF NOT EXISTS exposures_generation_item ON exposures(generation, item);
+CREATE INDEX IF NOT EXISTS responses_event ON responses(event);
 """
